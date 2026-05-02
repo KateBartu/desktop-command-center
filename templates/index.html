@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Refreshes the dashboard every 5 minutes so displayed data stays current. -->
+    <meta http-equiv="refresh" content="300">
+    <title>Desktop Command Center</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="dashboard">
+        <header class="dashboard-header">
+            <h1>Desktop Command Center</h1>
+        </header>
+
+        <section class="dashboard-grid" aria-label="Dashboard cards">
+            <article class="dashboard-card clock-card">
+                <h2>Clock</h2>
+                <dl class="clock-list">
+                    <div>
+                        <dt>Local</dt>
+                        <dd>
+                            <time id="local-time" class="clock-time" datetime="">--:--:--</time>
+                            <span id="local-date" class="clock-date">Loading date...</span>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Canberra</dt>
+                        <dd>
+                            <time id="canberra-time" class="clock-time" datetime="">--:--:--</time>
+                            <span id="canberra-date" class="clock-date">Loading date...</span>
+                        </dd>
+                    </div>
+                </dl>
+            </article>
+
+            <article class="dashboard-card">
+                <h2>Weather</h2>
+                {% if weather.error %}
+                    <p>{{ weather.error }}</p>
+                {% else %}
+                    <dl class="weather-list">
+                        <div>
+                            <dt>Temperature</dt>
+                            <dd>{{ weather.temperature }}&deg;C</dd>
+                        </div>
+                        <div>
+                            <dt>Feels like</dt>
+                            <dd>{{ weather.feels_like }}&deg;C</dd>
+                        </div>
+                        <div>
+                            <dt>Precipitation</dt>
+                            <dd>{{ weather.precipitation }} mm</dd>
+                        </div>
+                        <div>
+                            <dt>Wind speed</dt>
+                            <dd>{{ weather.wind_speed }} km/h</dd>
+                        </div>
+                        <div>
+                            <dt>Conditions</dt>
+                            <dd>{{ weather.weather_description }}</dd>
+                        </div>
+                    </dl>
+                {% endif %}
+            </article>
+
+            <article class="dashboard-card">
+                <h2>Calendar</h2>
+                <p>Loading calendar...</p>
+            </article>
+
+            <article class="dashboard-card">
+                <h2>Due</h2>
+                {% if due_items %}
+                    <ul class="due-list">
+                        {% for item in due_items %}
+                            <li class="due-item">
+                                <span class="due-heading">{{ item.course }} &mdash; {{ item.title }}</span>
+                                <span class="due-meta">Due: {{ item.due_date }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No due items added yet</p>
+                {% endif %}
+            </article>
+
+            <article class="dashboard-card">
+                <h2>Email</h2>
+                <p>Loading email...</p>
+            </article>
+
+            <article class="dashboard-card">
+                <h2>Reminders</h2>
+                <form class="reminder-form" action="{{ url_for('add_reminder_route') }}" method="post">
+                    <input type="text" name="reminder" placeholder="New reminder" aria-label="New reminder">
+                    <button type="submit">Add</button>
+                </form>
+                {% if reminders %}
+                    <ul class="reminder-list">
+                        {% for reminder in reminders %}
+                            <li class="reminder-item">
+                                <span>{{ reminder }}</span>
+                                <form action="{{ url_for('delete_reminder_route', index=loop.index0) }}" method="post">
+                                    <button class="delete-button" type="submit">Delete</button>
+                                </form>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No reminders yet</p>
+                {% endif %}
+            </article>
+
+            <article class="dashboard-card">
+                <h2>Quick Links</h2>
+                <ul class="quick-links">
+                    <li><a href="https://moodle.example.com" target="_blank" rel="noopener noreferrer">Moodle</a></li>
+                    <li><a href="https://mail.google.com" target="_blank" rel="noopener noreferrer">Gmail</a></li>
+                    <li><a href="https://calendar.google.com" target="_blank" rel="noopener noreferrer">Google Calendar</a></li>
+                    <li><a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+                </ul>
+            </article>
+        </section>
+    </main>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
